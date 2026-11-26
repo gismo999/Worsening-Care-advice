@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ePCR Safety-Net | UK Ambulance Worsening Advice</title>
+
+  <!-- PWA & iPad/Tablet Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ePCR Safety-Net" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="description" content="Quick-copy JRCALC-aligned worsening and safety-netting care advice for UK Ambulance ePCR documentation." />
+
+  <!-- Inline SVG App Icon for Home Screen & Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23070d19'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='url(%23g)' opacity='0.18'/%3E%3Cpath d='M220 112h72v108h108v72H292v108h-72V292H112v-72h108z' fill='%2310b981'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23070d19'/%3E%3Cpath d='M220 112h72v108h108v72H292v108h-72V292H112v-72h108z' fill='%2310b981'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ambulance: {
+              bg: '#070d19',
+              surface: '#0f172a',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Glassmorphic & Touch-Optimized Custom Styles */
+    body {
+      background-color: #070d19;
+      background-image:
+        radial-gradient(at 10% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+        radial-gradient(at 90% 10%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(30, 41, 59, 0.4) 0px, transparent 60%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.78) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Hide scrollbar for horizontal category pills while maintaining scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Safe area padding for iPad/tablets in standalone mode */
+    .safe-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Sticky Top Header & Search Controls -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80 safe-top">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <!-- Top Bar: Brand + Quick Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shadow-inner">
+            <!-- Star of Life / Medical Cross SVG -->
+            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">ePCR Safety-Net</h1>
+              <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                JRCALC Aligned
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Instant UK Ambulance Non-Conveyance &amp; Worsening Advice</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Add Custom + GitHub/Tablet Setup -->
+        <div class="flex items-center gap-2">
+          <button
+            id="openAddModalBtn"
+            type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 active:scale-95 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700/80 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Add Template</span>
+          </button>
+
+          <button
+            id="openHelpModalBtn"
+            type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-300 text-xs sm:text-sm font-medium border border-sky-500/30 transition cursor-pointer"
+            title="How to deploy on GitHub Pages & add to tablet home screen"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+            </svg>
+            <span class="hidden sm:inline">Tablet / GitHub Setup</span>
+            <span class="sm:hidden">Setup</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input + ePCR Wrapper Toggle -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <!-- Instant Search Input -->
+        <div class="lg:col-span-7 relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </div>
+          <input
+            id="searchInput"
+            type="search"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Type call type or symptom (e.g. chest pain, SOB, FAST, abdo, UTI, sore throat)..."
+            class="w-full pl-11 pr-11 py-3 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 text-white placeholder-slate-400 text-sm sm:text-base outline-none transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- ePCR Header/Footer Formatting Toggle -->
+        <div class="lg:col-span-5 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-slate-800">
+          <div class="flex flex-col">
+            <span class="text-xs sm:text-sm font-medium text-slate-200">Include ePCR Header &amp; Sign-off</span>
+            <span class="text-[11px] text-slate-400">Adds clinical wrapper &amp; patient agreement note</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="includeWrapperToggle" class="sr-only peer" checked />
+            <div class="w-12 h-7 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-500"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 pb-0.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 safe-bottom">
+    <!-- Status & Count Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-slate-400">
+      <div id="resultsCount">Showing all 18 clinical templates</div>
+      <div class="flex items-center gap-1.5 text-amber-400/90">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <span>Always tailor worsening advice to individual patient findings &amp; Trust SOPs.</span>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 glass-panel rounded-2xl mt-4">
+      <div class="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center mx-auto mb-4 text-slate-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-white mb-1">No matching clinical advice found</h3>
+      <p class="text-sm text-slate-400 max-w-md mx-auto mb-5">
+        Try searching a broader term (e.g. "pain", "breathing", "infection") or create your own custom local template.
+      </p>
+      <div class="flex justify-center gap-3">
+        <button id="resetFiltersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-200 border border-slate-700 transition cursor-pointer">
+          Reset Search &amp; Filters
+        </button>
+        <button id="emptyAddBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition cursor-pointer">
+          + Create Custom Template
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Banner -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200"
+  >
+    <div class="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-emerald-600 text-white font-semibold text-sm shadow-2xl shadow-emerald-950/80 border border-emerald-400/40">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+      </svg>
+      <span id="toastMessage">Copied to clipboard for ePCR!</span>
+    </div>
+  </div>
+
+  <!-- Add / Edit Custom Template Modal -->
+  <div id="addModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-xl rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <h2 id="modalTitle" class="text-lg font-bold text-white">Add Custom Worsening Advice</h2>
+        <button type="button" class="close-modal p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="customTemplateForm" class="p-5 space-y-4">
+        <input type="hidden" id="editTemplateId" value="" />
+
+        <div>
+          <label for="templateTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Condition / Presentation Title *
+          </label>
+          <input
+            id="templateTitle"
+            type="text"
+            required
+            placeholder="e.g. Epistaxis (Nosebleed - Resolved)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="templateCategory" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Clinical Category *
+            </label>
+            <select
+              id="templateCategory"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm outline-none"
+            >
+              <option value="Cardiac/Resp">Cardiac/Resp</option>
+              <option value="Neuro">Neuro</option>
+              <option value="Gastro/Infections">Gastro/Infections</option>
+              <option value="Trauma/MSK">Trauma/MSK</option>
+              <option value="Paeds/General" selected>Paeds/General</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="templateKeywords" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Search Keywords (comma separated)
+            </label>
+            <input
+              id="templateKeywords"
+              type="text"
+              placeholder="e.g. nosebleed, bleeding, ENT, blood"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="templateAdvice" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            ePCR Worsening / Safety-Netting Text *
+          </label>
+          <textarea
+            id="templateAdvice"
+            rows="5"
+            required
+            placeholder="Patient/relative advised to call 999 immediately if... Seek urgent GP or NHS 111 review if..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-white text-sm leading-relaxed outline-none"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-300 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow-lg shadow-emerald-900/40 cursor-pointer">
+            Save to Tablet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GitHub Pages & Tablet Home Screen Setup Guide Modal -->
+  <div id="helpModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h2 class="text-lg font-bold text-white">Deploy on GitHub Pages &amp; Add to Tablet</h2>
+        </div>
+        <button type="button" class="close-modal p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm text-slate-300 leading-relaxed">
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">Step 1</span>
+            Host Free on GitHub Pages (2 Minutes)
+          </h3>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+            <li>Create a free account at <strong class="text-white">github.com</strong> and click <strong class="text-white">+ New repository</strong> (name it e.g. <code class="text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">epcr-advice</code>).</li>
+            <li>Click <strong class="text-white">creating a new file</strong>, name the file <code class="text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">index.html</code>, and paste this entire code inside.</li>
+            <li>Click <strong class="text-white">Commit changes</strong>.</li>
+            <li>Go to repository <strong class="text-white">Settings &rarr; Pages</strong>, under <em>Branch</em> select <code class="text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">main</code> / <code class="text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">/ (root)</code>, and click <strong class="text-white">Save</strong>.</li>
+            <li>Within 60 seconds, your live web app URL (<code class="text-sky-300">https://yourusername.github.io/epcr-advice/</code>) will appear at the top!</li>
+          </ol>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs">Step 2</span>
+            Install as a Full-Screen App on Your Tablet
+          </h3>
+          <ul class="space-y-2">
+            <li><strong class="text-white">iPad / iPhone (Safari):</strong> Open your GitHub Pages link in Safari, tap the <strong class="text-white">Share</strong> icon (square with upward arrow), scroll down and tap <strong class="text-emerald-300">Add to Home Screen</strong>.</li>
+            <li><strong class="text-white">Android / Toughbook Tablet (Chrome / Edge):</strong> Open your GitHub Pages link, tap the <strong class="text-white">three dots (&vellip;)</strong> menu in the top corner, and tap <strong class="text-emerald-300">Add to Home screen</strong> or <strong class="text-emerald-300">Install app</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200">
+          <strong>Offline Ready:</strong> This app caches itself automatically on first visit and stores any custom templates locally on your tablet so it works reliably even in low-signal rural areas or hospital ambulance bays.
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 flex justify-end shrink-0">
+        <button type="button" class="close-modal px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white cursor-pointer">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Clinical Library -->
+  <script>
+    /**
+     * Comprehensive JRCALC-aligned UK Ambulance Safety-Netting / Worsening Advice Library
+     */
+    const DEFAULT_TEMPLATES = [
+      {
+        id: 'chest-pain',
+        title: 'Chest Pain (Non-Cardiac / Low Risk)',
+        category: 'Cardiac/Resp',
+        keywords: ['chest pain', 'cp', 'musculoskeletal', 'costochondritis', 'pleuritic', 'indigestion', 'gord', 'heart', 'ecg', 'acs'],
+        advice: 'Patient/relative advised to call 999 immediately if chest pain returns, worsens, becomes heavy/tight/crushing, radiates to the arms, neck, jaw, or back, or is accompanied by shortness of breath, sweating, nausea/vomiting, dizziness, or palpitations. Advised to rest, avoid strenuous exertion, and arrange routine/same-day GP follow-up for ongoing musculoskeletal or dyspeptic symptoms.'
+      },
+      {
+        id: 'sob-general',
+        title: 'Breathing Difficulties / Shortness of Breath (General)',
+        category: 'Cardiac/Resp',
+        keywords: ['sob', 'breathing', 'shortness of breath', 'dyspnoea', 'respiratory', 'chest', 'oxygen', 'spo2', 'wheeze', 'cough'],
+        advice: 'Patient/relative advised to call 999 immediately if breathing becomes harder or faster, unable to speak in full sentences, develops blue/grey tinge to lips or skin (cyanosis), chest pain, extreme drowsiness/confusion, or worsening fatigue. Advised to contact GP or NHS 111 promptly if cough, sputum, or mild breathlessness persists or fails to improve over the next 24-48 hours.'
+      },
+      {
+        id: 'asthma-copd',
+        title: 'Asthma / COPD Exacerbation (Mild / Resolved)',
+        category: 'Cardiac/Resp',
+        keywords: ['asthma', 'copd', 'inhaler', 'salbutamol', 'wheeze', 'bronchospasm', 'sob', 'breathing', 'peak flow', 'nebuliser', 'steroids'],
+        advice: 'Patient/relative advised to follow their personal Asthma/COPD Action Plan and use reliever inhaler (salbutamol) via spacer as prescribed. Call 999 immediately if reliever inhaler does not relieve symptoms, is needed more frequently than every 4 hours, speaking in full sentences becomes difficult, or breathing worsens. Advised to book an urgent same-day GP/respiratory nurse review to assess need for oral corticosteroids/antibiotics.'
+      },
+      {
+        id: 'stroke-tia',
+        title: 'Stroke / TIA Symptoms (Resolved / Low Suspicion)',
+        category: 'Neuro',
+        keywords: ['stroke', 'tia', 'fast', 'facial droop', 'weakness', 'slurred speech', 'numbness', 'vision', 'neuro', 'cva', 'dizziness'],
+        advice: 'FAST safety-netting explained in detail. Patient/relative advised to call 999 immediately if any new or recurring facial droop, arm or leg weakness/numbness, slurred or garbled speech, sudden visual loss/double vision, severe sudden-onset headache, or sudden loss of balance/coordination occurs—even if symptoms resolve quickly. Do not drive until medically cleared. Urgent GP/TIA clinic review arranged/advised.'
+      },
+      {
+        id: 'abdo-pain',
+        title: 'Abdominal Pain (Non-Specific)',
+        category: 'Gastro/Infections',
+        keywords: ['abdo', 'abdominal pain', 'stomach', 'tummy', 'belly', 'cramps', 'appendicitis', 'gallstones', 'renal colic', 'constipation', 'gi'],
+        advice: 'Patient/relative advised to call 999 immediately if abdominal pain becomes sudden, severe, or sharp/rigid, spreads to the lower right abdomen, or is accompanied by persistent vomiting, vomiting blood/coffee-grounds, black tarry stools or rectal bleeding, dizziness/fainting, high fever/rigors, or inability to pass urine. Advised to maintain hydration, avoid heavy meals, and contact GP or NHS 111 if pain persists beyond 24 hours.'
+      },
+      {
+        id: 'gastro-dv',
+        title: 'Gastroenteritis / Diarrhoea & Vomiting',
+        category: 'Gastro/Infections',
+        keywords: ['gastroenteritis', 'd&v', 'diarrhoea', 'vomiting', 'sickness', 'nausea', 'dehydration', 'stomach bug', 'norovirus'],
+        advice: 'Patient/relative advised on regular small sips of oral rehydration fluids/water to prevent dehydration and strict hand hygiene to prevent spread. Call 999 immediately if signs of severe dehydration/shock develop (confusion, extreme drowsiness, dizziness on standing, cold/clammy skin), blood in vomit or stool, or severe acute abdominal pain. Contact NHS 111 or GP if unable to keep fluids down for >24 hours, reduced urine output, or diarrhoea persists >7 days.'
+      },
+      {
+        id: 'sepsis-screen',
+        title: 'Sepsis / General Infection Screening (Low Risk)',
+        category: 'Gastro/Infections',
+        keywords: ['sepsis', 'infection', 'red flags', 'news2', 'rigors', 'chills', 'mottled', 'temperature', 'fever', 'unwell'],
+        advice: 'Red flag sepsis warning signs explained to patient/carer. Advised to call 999 immediately if patient develops slurred speech or new confusion, extreme shivering or muscle pain, passing no urine in a day, severe breathlessness, feels like they are going to die, or develops mottled, bluish, or very pale/non-blanching skin. Advised to contact GP or NHS 111 if symptoms fail to improve or gradually worsen.'
+      },
+      {
+        id: 'uti',
+        title: 'Urinary Tract Infection (UTI)',
+        category: 'Gastro/Infections',
+        keywords: ['uti', 'urinary', 'urine', 'water infection', 'dysuria', 'cystitis', 'pyelonephritis', 'loin pain', 'frequency', 'burning'],
+        advice: 'Patient/relative advised to maintain good oral fluid intake and complete any prescribed antibiotics. Call 999 immediately if signs of urosepsis or acute kidney involvement develop, including high fever/uncontrollable shivering (rigors), severe loin/flank or back pain, persistent vomiting, new confusion/agitation, or dizziness. Contact GP or NHS 111 if symptoms do not start improving within 48 hours of treatment or visible blood appears in urine.'
+      },
+      {
+        id: 'sore-throat-urti',
+        title: 'Sore Throat / Upper Respiratory Tract Infection (URTI)',
+        category: 'Gastro/Infections',
+        keywords: ['sore throat', 'urti', 'tonsillitis', 'quinsy', 'cold', 'flu', 'cough', 'swallowing', 'stridor', 'voice', 'ent'],
+        advice: 'Patient/relative advised on regular simple analgesia (paracetamol/ibuprofen if safe to take), warm/cool fluids, and rest. Call 999 immediately if difficulty breathing, noisy breathing (stridor), inability to swallow saliva/drooling, severe swelling of the throat/neck, or inability to open the mouth (trismus) develops. Contact GP or NHS 111 if fever persists >3-5 days, unilateral severe throat pain develops, or symptoms worsen.'
+      },
+      {
+        id: 'head-injury-adult',
+        title: 'Head Injury (Minor - Adult)',
+        category: 'Trauma/MSK',
+        keywords: ['head injury', 'bang on head', 'concussion', 'fall', 'anticoagulants', 'apixaban', 'warfarin', 'rivaroxaban', 'headache', 'trauma'],
+        advice: 'Patient/responsible adult advised to monitor closely for the next 24-48 hours and avoid alcohol, sedatives, or driving/contact sports until fully recovered. Call 999 immediately if any red flag symptoms develop: loss of consciousness, increasing drowsiness/difficulty waking, worsening severe headache, repeated vomiting (2+ episodes), confusion/behaviour change, weakness/numbness in limbs, visual disturbance, seizure, or clear fluid/blood from ears or nose. Contact GP/111 if mild headache or dizziness persists.'
+      },
+      {
+        id: 'head-injury-paeds',
+        title: 'Head Injury (Minor - Paediatric)',
+        category: 'Paeds/General',
+        keywords: ['paediatric head injury', 'child head', 'baby bump', 'toddler fall', 'kids', 'paeds', 'concussion', 'vomiting', 'crying'],
+        advice: 'Parent/carer advised to observe child closely over the next 24-48 hours (normal sleep is fine, check periodically that they respond normally). Call 999 immediately if child becomes unusually sleepy or hard to wake, vomits repeatedly (more than once), has a fit/seizure, becomes inconsolable or irritable, complains of worsening headache, loses balance/coordination, or has blood/clear fluid from ear or nose. Contact NHS 111 or GP if persistent mild symptoms occur.'
+      },
+      {
+        id: 'falls-mobility',
+        title: 'Falls / Mobility Issue (No Acute Injury)',
+        category: 'Trauma/MSK',
+        keywords: ['fall', 'fof', 'found on floor', 'mobility', 'elderly', 'frail', 'lift assist', 'hip', 'stiffness', 'unsteady'],
+        advice: 'Patient/carer advised to mobilise carefully using walking aids, keep clear pathways, and monitor for delayed stiffness or bruising. Call 999 immediately if patient experiences a further fall, is unable to weight-bear, develops severe hip/groin/back pain, hits their head, or shows signs of acute illness (chest pain, breathlessness, new confusion). Advised to contact GP for a multifactorial falls review and medication check.'
+      },
+      {
+        id: 'lower-back-pain',
+        title: 'Lower Back Pain (Non-Traumatic / Sciatica)',
+        category: 'Trauma/MSK',
+        keywords: ['back pain', 'lower back', 'sciatica', 'lumbar', 'cauda equina', 'spasm', 'msk', 'leg pain', 'numbness'],
+        advice: 'Cauda Equina Syndrome red flags explained clearly. Patient/relative advised to call 999 or attend ED immediately if they develop numbness/pins and needles around the groin, buttocks, or genitals ("saddle anaesthesia"), new difficulty passing urine, loss of bladder or bowel control, or sudden/progressive weakness in one or both legs. Advised gentle movement, heat/analgesia as appropriate, and GP/physiotherapy review if pain persists.'
+      },
+      {
+        id: 'syncope-faint',
+        title: 'Syncope / Transient Loss of Consciousness (Vasovagal)',
+        category: 'Neuro',
+        keywords: ['syncope', 'faint', 'vasovagal', 'tloc', 'collapse', 'blackout', 'lightheaded', 'postural', 'dizzy'],
+        advice: 'Patient/relative advised to lie down flat with legs elevated immediately if prodromal symptoms (lightheadedness, sweating, tunnel vision, nausea) return, and to stand up slowly in stages. Call 999 immediately if a further collapse occurs, or if accompanied by chest pain, palpitations, shortness of breath, collapse during exertion, or persistent confusion/neurological deficit. Advised to avoid driving and arrange a routine GP check-up.'
+      },
+      {
+        id: 'hypoglycaemia',
+        title: 'Hypoglycaemia (Treated & Recovered on Scene)',
+        category: 'Paeds/General',
+        keywords: ['hypo', 'hypoglycaemia', 'diabetes', 'diabetic', 'blood sugar', 'bm', 'glucose', 'insulin', 'dextrose', 'glucagon'],
+        advice: 'Patient/carer advised to consume slow-acting carbohydrates (e.g. toast, biscuits, sandwich) to maintain blood glucose levels and check capillary blood glucose regularly over the next few hours. Do not skip meals and avoid driving for at least 45 minutes after full recovery (per DVLA guidance). Call 999 immediately if blood glucose drops again (<4.0 mmol/L) and cannot be corrected orally, or if drowsiness, confusion, or seizures occur. Contact diabetes team/GP to review insulin/medication doses.'
+      },
+      {
+        id: 'fever-pyrexia',
+        title: 'Fever / Pyrexia (Adult & Child)',
+        category: 'Paeds/General',
+        keywords: ['fever', 'pyrexia', 'temperature', 'hot', 'febrile', 'child', 'virus', 'rash', 'paracetamol', 'ibuprofen'],
+        advice: 'Patient/carer advised on regular fluid intake, light clothing/cool environment, and appropriate antipyretics (paracetamol or ibuprofen—do not exceed maximum daily dose or use aspirin in under-16s). Perform the glass tumbler test if any rash appears. Call 999 immediately if a non-blanching rash develops, breathing becomes fast/laboured, neck stiffness/photophobia occurs, skin becomes pale/mottled/cold, or patient becomes floppy, unresponsive, or has a febrile convulsion. Contact NHS 111/GP if fever lasts >3-5 days.'
+      },
+      {
+        id: 'allergic-reaction',
+        title: 'Allergic Reaction (Mild / Resolved)',
+        category: 'Paeds/General',
+        keywords: ['allergy', 'allergic reaction', 'anaphylaxis', 'rash', 'urticaria', 'hives', 'itch', 'antihistamine', 'swelling', 'biphasic'],
+        advice: 'Patient/relative advised to avoid known triggers and take oral antihistamines as directed. Warned regarding potential biphasic/worsening reaction: call 999 immediately (and use adrenaline auto-injector if prescribed) if any airway, breathing, or circulation symptoms develop—including swelling of lips, tongue, or throat, hoarse voice, difficulty swallowing, wheezing/shortness of breath, or dizziness/faintness. Contact GP or pharmacist if mild rash/itching persists.'
+      },
+      {
+        id: 'mental-health-anxiety',
+        title: 'Mental Health / Anxiety / Panic Attack',
+        category: 'Neuro',
+        keywords: ['mental health', 'anxiety', 'panic attack', 'hyperventilation', 'stress', 'crisis', 'depression', 'suicidal', '111 option 2'],
+        advice: 'Grounding and paced breathing techniques reinforced. Patient/relative provided with urgent mental health crisis signposting (NHS 111 Option 2 for 24/7 urgent mental health support, Samaritans 116 123, or local Crisis Team). Advised to call 999 immediately if patient feels unable to keep themselves safe, experiences acute thoughts/intent of self-harm or suicide, or develops physical red flag symptoms such as crushing chest pain or persistent breathlessness. Routine GP follow-up encouraged.'
+      }
+    ];
+
+    const CATEGORIES = ['All', 'Cardiac/Resp', 'Neuro', 'Gastro/Infections', 'Trauma/MSK', 'Paeds/General'];
+    const STORAGE_KEY = 'epcr_custom_templates_v1';
+    const WRAPPER_PREF_KEY = 'epcr_include_wrapper_v1';
+
+    // State
+    let customTemplates = [];
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let includeWrapper = true;
+    let toastTimeout = null;
+
+    // DOM Elements
+    const cardsGrid = document.getElementById('cardsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const resultsCount = document.getElementById('resultsCount');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const includeWrapperToggle = document.getElementById('includeWrapperToggle');
+    const toastEl = document.getElementById('toast');
+    const toastMessageEl = document.getElementById('toastMessage');
+
+    // Modals
+    const addModal = document.getElementById('addModal');
+    const helpModal = document.getElementById('helpModal');
+    const customTemplateForm = document.getElementById('customTemplateForm');
+
+    /**
+     * Load custom templates & user preferences from localStorage
+     */
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          customTemplates = JSON.parse(saved);
+        }
+        const savedWrapper = localStorage.getItem(WRAPPER_PREF_KEY);
+        if (savedWrapper !== null) {
+          includeWrapper = savedWrapper === 'true';
+          includeWrapperToggle.checked = includeWrapper;
+        }
+      } catch (err) {
+        console.warn('Unable to read localStorage:', err);
+      }
+    }
+
+    /**
+     * Save custom templates to localStorage
+     */
+    function saveCustomTemplates() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customTemplates));
+      } catch (err) {
+        console.warn('Unable to save to localStorage:', err);
+      }
+    }
+
+    /**
+     * Combine custom templates (shown first) with default library
+     */
+    function getAllTemplates() {
+      return [...customTemplates, ...DEFAULT_TEMPLATES];
+    }
+
+    /**
+     * Format text with or without ePCR clinical documentation header/footer
+     */
+    function formatForEpcr(adviceText) {
+      if (!includeWrapper) {
+        return adviceText.trim();
+      }
+      return `WORSENING / SAFETY-NETTING ADVICE GIVEN: ${adviceText.trim()} Patient/carer verbalised understanding and agreed with care plan.`;
+    }
+
+    /**
+     * Copy text reliably across mobile/tablet browsers & iframes
+     */
+    function copyTextToClipboard(text, conditionTitle) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+
+      // Select text for iOS/Android compatibility
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        console.error('execCommand copy failed:', err);
+      }
+      document.body.removeChild(textarea);
+
+      if (success) {
+        showToast(`Copied "${conditionTitle}" for ePCR`);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`Copied "${conditionTitle}" for ePCR`))
+          .catch(() => showToast('Tap and hold text to copy manually'));
+      } else {
+        showToast('Tap and hold text to copy manually');
+      }
+    }
+
+    /**
+     * Show visual confirmation toast
+     */
+    function showToast(message) {
+      toastMessageEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-4');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+        toastEl.classList.add('opacity-0', 'translate-y-4');
+      }, 2400);
+    }
+
+    /**
+     * Get badge color styles per category
+     */
+    function getCategoryBadgeClasses(category) {
+      switch (category) {
+        case 'Cardiac/Resp':
+          return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        case 'Neuro':
+          return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+        case 'Gastro/Infections':
+          return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        case 'Trauma/MSK':
+          return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        case 'Paeds/General':
+        default:
+          return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      }
+    }
+
+    /**
+     * Render horizontal category filter pills
+     */
+    function renderCategoryPills() {
+      categoryFilters.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = activeCategory === cat;
+        const baseClasses = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer select-none';
+        const stateClasses = isActive
+          ? 'bg-emerald-500 text-slate-950 font-semibold shadow-md shadow-emerald-500/20'
+          : 'bg-slate-800/75 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/70';
+
+        return `<button type="button" data-category="${cat}" class="${baseClasses} ${stateClasses}">${cat}</button>`;
+      }).join('');
+
+      categoryFilters.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category');
+          renderCategoryPills();
+          renderCards();
+        });
+      });
+    }
+
+    /**
+     * Filter templates based on search query & active category
+     */
+    function getFilteredTemplates() {
+      const q = searchQuery.trim().toLowerCase();
+      return getAllTemplates().filter((item) => {
+        const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+        if (!matchesCategory) return false;
+        if (!q) return true;
+
+        const inTitle = item.title.toLowerCase().includes(q);
+        const inAdvice = item.advice.toLowerCase().includes(q);
+        const inKeywords = Array.isArray(item.keywords) && item.keywords.some((kw) => kw.toLowerCase().includes(q));
+        const inCategory = item.category.toLowerCase().includes(q);
+
+        return inTitle || inAdvice || inKeywords || inCategory;
+      });
+    }
+
+    /**
+     * Escape HTML entities to prevent XSS in user custom templates
+     */
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /**
+     * Render filtered clinical cards
+     */
+    function renderCards() {
+      const filtered = getFilteredTemplates();
+      const totalCount = getAllTemplates().length;
+
+      resultsCount.textContent =
+        filtered.length === totalCount
+          ? `Showing all ${totalCount} clinical templates`
+          : `Showing ${filtered.length} of ${totalCount} clinical templates`;
+
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      cardsGrid.innerHTML = filtered
+        .map((item) => {
+          const badgeClass = getCategoryBadgeClasses(item.category);
+          const formattedPreview = escapeHtml(formatForEpcr(item.advice));
+          const isCustom = Boolean(item.isCustom);
+
+          return `
+            <article class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div>
+                <!-- Card Header -->
+                <div class="flex items-start justify-between gap-2.5 mb-2.5">
+                  <h2 class="text-base sm:text-lg font-bold text-white leading-snug">
+                    ${escapeHtml(item.title)}
+                  </h2>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${isCustom ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Custom</span>' : ''}
+                    <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md border ${badgeClass}">
+                      ${escapeHtml(item.category)}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Advice Text Box -->
+                <div class="p-3.5 rounded-xl bg-slate-950/65 border border-slate-800/90 text-xs sm:text-sm text-slate-200 leading-relaxed select-all">
+                  ${formattedPreview}
+                </div>
+              </div>
+
+              <!-- Card Footer Actions -->
+              <div class="flex items-center justify-between gap-2 pt-1">
+                ${
+                  isCustom
+                    ? `<div class="flex items-center gap-1.5">
+                        <button type="button" data-edit-id="${item.id}" class="edit-custom-btn px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition cursor-pointer">
+                          Edit
+                        </button>
+                        <button type="button" data-delete-id="${item.id}" class="delete-custom-btn px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-300 border border-rose-500/25 transition cursor-pointer">
+                          Delete
+                        </button>
+                      </div>`
+                    : `<span class="text-[11px] text-slate-400 truncate">
+                        ${(item.keywords || []).slice(0, 4).map((k) => `#${escapeHtml(k)}`).join(' ')}
+                      </span>`
+                }
+
+                <button
+                  type="button"
+                  data-copy-id="${item.id}"
+                  class="copy-btn ml-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-950/60 transition cursor-pointer shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                  </svg>
+                  <span>Copy for ePCR</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      // Attach Copy listeners
+      cardsGrid.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-copy-id');
+          const item = getAllTemplates().find((t) => t.id === id);
+          if (!item) return;
+
+          const textToCopy = formatForEpcr(item.advice);
+          copyTextToClipboard(textToCopy, item.title);
+
+          // Subtle inline button feedback
+          const originalHtml = btn.innerHTML;
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+          btn.classList.add('bg-sky-600');
+          btn.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>Copied!</span>
+          `;
+          setTimeout(() => {
+            btn.classList.remove('bg-sky-600');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            btn.innerHTML = originalHtml;
+          }, 1200);
+        });
+      });
+
+      // Attach Edit listeners for custom templates
+      cardsGrid.querySelectorAll('.edit-custom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-edit-id');
+          const item = customTemplates.find((t) => t.id === id);
+          if (!item) return;
+
+          document.getElementById('modalTitle').textContent = 'Edit Custom Worsening Advice';
+          document.getElementById('editTemplateId').value = item.id;
+          document.getElementById('templateTitle').value = item.title;
+          document.getElementById('templateCategory').value = item.category;
+          document.getElementById('templateKeywords').value = (item.keywords || []).join(', ');
+          document.getElementById('templateAdvice').value = item.advice;
+          openModal(addModal);
+        });
+      });
+
+      // Attach Delete listeners for custom templates (two-tap confirmation without confirm())
+      cardsGrid.querySelectorAll('.delete-custom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.armed !== 'true') {
+            btn.dataset.armed = 'true';
+            btn.textContent = 'Tap again to delete';
+            btn.classList.add('bg-rose-600', 'text-white');
+            setTimeout(() => {
+              if (btn) {
+                btn.dataset.armed = 'false';
+                btn.textContent = 'Delete';
+                btn.classList.remove('bg-rose-600', 'text-white');
+              }
+            }, 3000);
+            return;
+          }
+
+          const id = btn.getAttribute('data-delete-id');
+          customTemplates = customTemplates.filter((t) => t.id !== id);
+          saveCustomTemplates();
+          renderCards();
+          showToast('Custom template deleted');
+        });
+      });
+    }
+
+    /**
+     * Modal helpers
+     */
+    function openModal(modalEl) {
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+    }
+
+    function closeAllModals() {
+      [addModal, helpModal].forEach((m) => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+    }
+
+    /**
+     * Register Offline Service Worker via Blob URL for GitHub Pages / PWA support
+     */
+    function registerOfflineWorker() {
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'epcr-safety-net-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+            );
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  const clone = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        try {
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {
+          // Ignore in restricted preview iframes
+        }
+      }
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderCards();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInput.focus();
+      renderCards();
+    });
+
+    includeWrapperToggle.addEventListener('change', (e) => {
+      includeWrapper = e.target.checked;
+      try {
+        localStorage.setItem(WRAPPER_PREF_KEY, String(includeWrapper));
+      } catch (err) {}
+      renderCards();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      activeCategory = 'All';
+      renderCategoryPills();
+      renderCards();
+    });
+
+    function openNewTemplateModal() {
+      document.getElementById('modalTitle').textContent = 'Add Custom Worsening Advice';
+      document.getElementById('editTemplateId').value = '';
+      customTemplateForm.reset();
+      openModal(addModal);
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openNewTemplateModal);
+    document.getElementById('emptyAddBtn').addEventListener('click', openNewTemplateModal);
+    document.getElementById('openHelpModalBtn').addEventListener('click', () => openModal(helpModal));
+
+    document.querySelectorAll('.close-modal').forEach((btn) => {
+      btn.addEventListener('click', closeAllModals);
+    });
+
+    [addModal, helpModal].forEach((modal) => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeAllModals();
+      });
+    });
+
+    customTemplateForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editTemplateId').value;
+      const title = document.getElementById('templateTitle').value.trim();
+      const category = document.getElementById('templateCategory').value;
+      const keywordsRaw = document.getElementById('templateKeywords').value;
+      const advice = document.getElementById('templateAdvice').value.trim();
+
+      if (!title || !advice) return;
+
+      const keywords = keywordsRaw
+        .split(',')
+        .map((k) => k.trim().toLowerCase())
+        .filter(Boolean);
+
+      if (editId) {
+        const index = customTemplates.findIndex((t) => t.id === editId);
+        if (index !== -1) {
+          customTemplates[index] = {
+            ...customTemplates[index],
+            title,
+            category,
+            keywords,
+            advice
+          };
+        }
+        showToast('Custom template updated');
+      } else {
+        customTemplates.unshift({
+          id: 'custom-' + Date.now(),
+          title,
+          category,
+          keywords,
+          advice,
+          isCustom: true
+        });
+        showToast('Custom template saved to tablet');
+      }
+
+      saveCustomTemplates();
+      closeAllModals();
+      renderCards();
+    });
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderCategoryPills();
+      renderCards();
+      registerOfflineWorker();
+    });
+  </script>
+</body>
+</html>
